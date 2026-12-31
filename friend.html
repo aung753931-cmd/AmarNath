@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027! 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Noto Sans Myanmar", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: #17133a;
+            background-image: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 14px;
+            position: relative;
+        }
+
+        #fireworks {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(20, 17, 52, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 24px;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 10px;
+            color: #ffe066;
+        }
+
+        p {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: #e9e9f5;
+            margin-bottom: 18px;
+        }
+
+        .sender-tag {
+            display: inline-block;
+            background: rgba(255, 224, 102, 0.14);
+            border: 1px solid rgba(255, 224, 102, 0.45);
+            color: #ffe066;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 14px;
+        }
+
+        input[type="text"]:focus {
+            border-color: #f9d423;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(45deg, #ff4e50, #f9d423);
+            color: #111;
+            font-weight: 700;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .wish-box {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 16px;
+            padding: 18px;
+            margin: 14px 0;
+            border-left: 4px solid #f9d423;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.02rem;
+            line-height: 1.75;
+        }
+
+        .prediction-box {
+            background: rgba(255, 212, 59, 0.15);
+            border: 1px dashed #f9d423;
+            border-radius: 14px;
+            padding: 14px;
+            margin: 12px 0;
+            font-weight: 600;
+            color: #ffe066;
+            line-height: 1.6;
+        }
+
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            background: rgba(0, 0, 0, 0.48);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            margin: 14px 0;
+            touch-action: manipulation;
+        }
+
+        .game-over-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 16px;
+        }
+
+        .game-over-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffe066;
+            margin-bottom: 8px;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            color: #f9d423;
+        }
+
+        .falling-item {
+            position: absolute;
+            font-size: 2rem;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #f9d423;
+            color: #111;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* Finale Screen Styling */
+        .finale-card {
+            background: rgba(20, 17, 52, 0.78);
+            border: 1px solid rgba(255, 224, 102, 0.45);
+            padding: 36px 20px;
+        }
+
+        .finale-text {
+            font-size: 2.6rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #ffe066;
+            text-shadow: 0 0 18px rgba(255, 78, 80, 0.95), 0 0 36px rgba(249, 212, 35, 0.8);
+            margin: 12px 0 18px;
+            animation: pulseBig 1.1s ease-in-out infinite alternate;
+        }
+
+        .finale-name {
+            font-size: 1.3rem;
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .finale-from {
+            font-size: 0.95rem;
+            color: #ffd166;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        @keyframes pulseBig {
+            0% { transform: scale(0.95); }
+            100% { transform: scale(1.06); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworks"></canvas>
+
+    <!-- Screen 1: Name Entry -->
+    <div class="container" id="screen-entry">
+        <div class="badge">✨ 2027 NEW YEAR SPECIAL ✨</div>
+        <h1>မင်္ဂလာနှစ်သစ်ပါ ၂၀၂၇!</h1>
+        <div class="sender-tag">💌 From Aung Kyaw Htike</div>
+        <p>သူငယ်ချင်းမင်းအတွက် အထူးပြင်ဆင်ထားတဲ့ နှစ်သစ်ကူး ဆုတောင်းနဲ့ ဂိမ်းလေးတွေ ရှိတယ်နော်။ အရင်ဆုံး နာမည်လေး ရိုက်ထည့်လိုက်ပါဦး 👇</p>
+        <input type="text" id="username-input" placeholder="မင်းနာမည် ရိုက်ထည့်ပါ (ဥပမာ - ကျော်ကျော်)" maxlength="25">
+        <button class="btn" type="button" onclick="startExperience()">ဖွင့်ကြည့်မယ် 🎉</button>
+    </div>
+
+    <!-- Screen 2: Main Wish & Menu -->
+    <div class="container hidden" id="screen-wish">
+        <div class="badge">HAPPY NEW YEAR 2027</div>
+        <h1 id="greeting-title"></h1>
+        <div class="wish-box" id="wish-text"></div>
+        <button class="btn btn-secondary" type="button" onclick="changeWish()">🔄 နောက်ထပ်ဆုတောင်းတစ်ခု ကြည့်မယ်</button>
+        <div class="prediction-box hidden" id="prediction-result"></div>
+        <button class="btn btn-secondary" type="button" onclick="showPrediction()">🔮 ၂၀၂၇ မှာ မင်းဘာဖြစ်မလဲ?</button>
+        <button class="btn" type="button" onclick="openGame()">🎮 လက်ဆောင်ဖမ်းဂိမ်း ဆော့မယ်!</button>
+    </div>
+
+    <!-- Screen 3: Mini Game -->
+    <div class="container hidden" id="screen-game">
+        <h1>လက်ဆောင်ဖမ်းဂိမ်း 🎁</h1>
+        <p style="font-size: 0.85rem; margin-bottom: 10px;">စက္ကန့် ၂၀ အတွင်း 🎁 နဲ့ ⭐ တွေကို လိုက်နှိပ်ပါ!<br>💣 (ဗုံး) ကိုနှိပ်မိရင် အမှတ်လျော့မယ်နော်။</p>
+        <div class="game-stats">
+            <span>အမှတ်: <span id="score">0</span></span>
+            <span>အချိန်: <span id="timer">20</span>s</span>
+        </div>
+        <div id="game-area"></div>
+        <div id="game-result" class="prediction-box hidden"></div>
+
+        <!-- ဂိမ်းပြီးမှ ပေါ်လာမယ့် ရှေ့ဆက်သွားမည် ခလုတ် -->
+        <button class="btn hidden" id="next-finale-btn" type="button" onclick="goToFinale()">ရှေ့ဆက်သွားမည် ➡️</button>
+
+        <button class="btn" id="start-game-btn" type="button" onclick="startGame()">ဂိမ်းစဆော့မယ် ▶️</button>
+        <button class="btn btn-secondary" type="button" onclick="backToWish()">⬅️ ဆုတောင်းဆီ ပြန်သွားမယ်</button>
+    </div>
+
+    <!-- Screen 4: Big Happy New Year Finale -->
+    <div class="container finale-card hidden" id="screen-finale">
+        <div class="badge">🎆 2027 CELEBRATION 🎆</div>
+        <div class="finale-text">🎉 HAPPY<br>NEW YEAR<br>2027! 🎆</div>
+        <div class="finale-name" id="finale-user-name"></div>
+        <p>နှစ်သစ်မှာ အရာရာအဆင်ပြေပြီး အပျော်ဆုံးနှစ်တစ်နှစ် ဖြစ်ပါစေဗျာ! ✨</p>
+        <div class="finale-from">— From Aung Kyaw Htike ❤️</div>
+        <button class="btn" type="button" onclick="replayCelebration()">🎆 မီးပန်းနဲ့အသံ ထပ်ဖွင့်မယ်</button>
+        <button class="btn btn-secondary" type="button" onclick="backFromFinale()">⬅️ ဆုတောင်းဆီ ပြန်သွားမယ်</button>
+    </div>
+
+    <script>
+        let userName = "";
+        let wishIndex = 0;
+        let audioCtx = null;
+
+        const wishes = [
+            (name) => `Happy New Year 2027 ပါ ${name}! နှစ်သစ်မှာ ပိုက်ဆံတွေ ဒလဟောဝင်ပြီး ကျန်းမာပျော်ရွှင်ပါစေ။ မနှစ်က မပြီးသေးတဲ့ Plan တွေ ဒီနှစ်မှာ အကုန်အောင်မြင်ပါစေဗျာ! 🎉`,
+            (name) => `${name} ရေ... ၂၀၂၇ မှာ စိတ်ညစ်စရာတွေ အကုန်ချန်ထားခဲ့ပြီး ပျော်စရာတွေပဲ သယ်သွားကြရအောင်! Single ဖြစ်နေရင်လည်း ဒီနှစ်တော့ ချစ်သူရပါစေလို့ ဆုတောင်းပေးလိုက်တယ် 😂❤️`,
+            (name) => `နှစ်သစ်ကူးမှာ ဆုတောင်းပေးလိုက်ပါတယ် ${name}! စားချင်တာစားရပြီး ကျသလောက်ရှင်းရပါစေ။ အိပ်ရေးဝဝအိပ်ရပြီး  အမြတ်တွေ အဆမတန် တိုးပါစေ! 💰✨`,
+            (name) => `${name} အတွက် ၂၀၂၇ က အကောင်းဆုံးနှစ် ဖြစ်ပါစေ။ ဘယ်သွားသွား ဘေးကင်းပြီး ကံကောင်းခြင်းတွေက မင်းနောက်ကို အရိပ်လို လိုက်နေပါစေဗျာ! 🌟`,
+            (name) => 'လီးပဲနော်သားရီး😊'
+        ];
+
+        const predictions = [
+            "၂၀၂၇ မှာ မင်းထင်မထားတဲ့နေရာကနေ ပိုက်ဆံအများကြီး ဝင်လာမယ်! (သူငယ်ချင်းတွေကို မုန့်ကျွေးဖို့ မမေ့နဲ့နော် 😂)",
+            "ဒီနှစ်မှာ ခရီးအရှည်ကြီး တစ်ခု သွားရဖို့ရှိတယ်။ ဓာတ်ပုံလှလှလေးတွေ ရိုက်ခဲ့ဦး! 📸",
+            "၂၀၂၇ က မင်းရဲ့ Glow Up ဖြစ်မယ့်နှစ်! အလုပ်အကိုင်တွေ တိုးတက်ပြီး ပိုချော/ပိုလှလာမယ် ✨",
+            "သတိထားပါ... ဒီနှစ်ထဲမှာ Crush က မင်းကို ပြန်ကြိုက်ဖို့ ရာခိုင်နှုန်း ၉၉% ရှိနေတယ်! ❤️",
+            "ဒီနှစ်ထဲမှာ အစားအသောက်ကောင်းတွေ အများကြီး စားရမယ်။ ဗိုက်ပူလာနိုင်ခြေတော့ နည်းနည်းရှိတယ် 🤣"
+        ];
+
+        function unlockAudio() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+            } catch (e) {}
+        }
+
+        function startExperience() {
+            unlockAudio();
+            const input = document.getElementById("username-input").value.trim();
+            if (!input) {
+                alert("နာမည်လေးတော့ အရင်ရိုက်ထည့်ပေးဦးလေ!");
+                return;
+            }
+            userName = input;
+            document.getElementById("screen-entry").classList.add("hidden");
+            document.getElementById("screen-wish").classList.remove("hidden");
+            document.getElementById("greeting-title").textContent = `Happy New Year 2027, ${userName}! 🎊`;
+            document.getElementById("wish-text").textContent = wishes[0](userName);
+            launchBurst();
+            launchBurst();
+        }
+
+        function changeWish() {
+            unlockAudio();
+            wishIndex = (wishIndex + 1) % wishes.length;
+            document.getElementById("wish-text").textContent = wishes[wishIndex](userName);
+            launchBurst();
+        }
+
+        function showPrediction() {
+            unlockAudio();
+            const predBox = document.getElementById("prediction-result");
+            const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+            predBox.textContent = `🔮 ${userName} အတွက် ၂၀၂၇ ဟောကိန်း: ${randomPred}`;
+            predBox.classList.remove("hidden");
+            launchBurst();
+        }
+
+        function playCelebrationSound() {
+            try {
+                unlockAudio();
+                if (audioCtx) {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.14);
+                        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.14);
+                        gain.gain.exponentialRampToValueAtTime(0.24, audioCtx.currentTime + i * 0.14 + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.14 + 0.5);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(audioCtx.currentTime + i * 0.14);
+                        osc.stop(audioCtx.currentTime + i * 0.14 + 0.55);
+                    });
+                }
+            } catch (e) {}
+
+            try {
+                if ("speechSynthesis" in window) {
+                    window.speechSynthesis.cancel();
+                    const msg = new SpeechSynthesisUtterance("Happy New Year!");
+                    msg.lang = "en-US";
+                    msg.rate = 0.92;
+                    msg.pitch = 1.1;
+                    window.speechSynthesis.speak(msg);
+                }
+            } catch (e) {}
+        }
+
+        let score = 0, timeLeft = 20, gameInterval, spawnInterval, finaleFireworks, isPlaying = false;
+
+        function openGame() {
+            unlockAudio();
+            document.getElementById("screen-wish").classList.add("hidden");
+            document.getElementById("screen-game").classList.remove("hidden");
+            document.getElementById("game-result").classList.add("hidden");
+            document.getElementById("next-finale-btn").classList.add("hidden");
+            const startBtn = document.getElementById("start-game-btn");
+            startBtn.classList.remove("hidden", "btn-secondary");
+            startBtn.textContent = "ဂိမ်းစဆော့မယ် ▶️";
+            document.getElementById("game-area").innerHTML = "";
+        }
+
+        function backToWish() {
+            stopGame();
+            document.getElementById("screen-game").classList.add("hidden");
+            document.getElementById("screen-wish").classList.remove("hidden");
+        }
+
+        function startGame() {
+            unlockAudio();
+            if (isPlaying) return;
+            isPlaying = true;
+            score = 0;
+            timeLeft = 20;
+            clearInterval(finaleFireworks);
+            document.getElementById("score").textContent = score;
+            document.getElementById("timer").textContent = timeLeft;
+            document.getElementById("game-area").innerHTML = "";
+            document.getElementById("game-result").classList.add("hidden");
+            document.getElementById("next-finale-btn").classList.add("hidden");
+            document.getElementById("start-game-btn").classList.add("hidden");
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById("timer").textContent = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+
+            spawnInterval = setInterval(spawnItem, 600);
+        }
+
+        function spawnItem() {
+            const gameArea = document.getElementById("game-area");
+            const item = document.createElement("div");
+            item.className = "falling-item";
+
+            const rand = Math.random();
+            let type = "gift";
+            if (rand < 0.25) { item.textContent = "💣"; type = "bomb"; }
+            else if (rand < 0.6) { item.textContent = "🎁"; type = "gift"; }
+            else { item.textContent = "⭐"; type = "star"; }
+
+            const maxLeft = Math.max(10, gameArea.clientWidth - 40);
+            item.style.left = Math.random() * maxLeft + "px";
+            item.style.top = "-40px";
+            gameArea.appendChild(item);
+
+            let topPos = -40, hit = false;
+            const speed = 2.5 + Math.random() * 2.5;
+
+            const fall = setInterval(() => {
+                if (!isPlaying || hit) { clearInterval(fall); item.remove(); return; }
+                topPos += speed;
+                item.style.top = topPos + "px";
+                if (topPos > gameArea.clientHeight) { clearInterval(fall); item.remove(); }
+            }, 20);
+
+            const handleTap = (e) => {
+                e.preventDefault();
+                if (hit || !isPlaying) return;
+                hit = true;
+                if (type === "bomb") score = Math.max(0, score - 2);
+                else if (type === "star") score += 2;
+                else score += 1;
+                document.getElementById("score").textContent = score;
+                clearInterval(fall);
+                item.remove();
+            };
+
+            item.addEventListener("pointerdown", handleTap);
+        }
+
+        function stopGame() {
+            isPlaying = false;
+            clearInterval(gameInterval);
+            clearInterval(spawnInterval);
+        }
+
+        function endGame() {
+            stopGame();
+
+            const gameArea = document.getElementById("game-area");
+            gameArea.innerHTML = `
+                <div class="game-over-box">
+                    <div class="game-over-title">⏰ အချိန်ပြည့်ပါပြီ!</div>
+                    <p style="margin-bottom: 0;">မင်းရမှတ်: <strong style="color:#ffe066; font-size:1.3rem;">${score} မှတ်</strong></p>
+                </div>
+            `;
+
+            const resBox = document.getElementById("game-result");
+            resBox.textContent = score >= 20
+                ? `ဝါး... ${userName}! မင်းရမှတ်က ${score} မှတ်တောင်! ဒီနှစ် မင်းလက်ဆောင်တွေ အများကြီး ရတော့မှာပဲ! 🏆🎉`
+                : score >= 10
+                    ? `မဆိုးဘူး ${userName}! ${score} မှတ် ရတယ်! ကံကောင်းတဲ့ နှစ်သစ်ဖြစ်ပါစေနော်! ✨`
+                    : `${score} မှတ်ရတယ်နော်! အောက်က ရှေ့ဆက်သွားမည် ကို နှိပ်ကြည့်လိုက်ဦး 👇`;
+            resBox.classList.remove("hidden");
+
+            // ရှေ့ဆက်သွားမည် ခလုတ်ကို ပြမယ်
+            document.getElementById("next-finale-btn").classList.remove("hidden");
+
+            // ပြန်ဆော့မယ် ခလုတ်ကို အရန်ခလုတ်အနေနဲ့ ထားမယ်
+            const startBtn = document.getElementById("start-game-btn");
+            startBtn.classList.remove("hidden");
+            startBtn.classList.add("btn-secondary");
+            startBtn.textContent = "ပြန်ဆော့မယ် 🔄";
+        }
+
+        function goToFinale() {
+            document.getElementById("screen-game").classList.add("hidden");
+            document.getElementById("screen-finale").classList.remove("hidden");
+            document.getElementById("finale-user-name").textContent = `${userName} ရေ... 🎊`;
+
+            replayCelebration();
+        }
+
+        function replayCelebration() {
+            playCelebrationSound();
+            clearInterval(finaleFireworks);
+
+            launchBurst();
+            launchBurst();
+            launchBurst();
+
+            finaleFireworks = setInterval(() => {
+                launchBurst();
+                launchBurst();
+            }, 550);
+        }
+
+        function backFromFinale() {
+            clearInterval(finaleFireworks);
+            document.getElementById("screen-finale").classList.add("hidden");
+            document.getElementById("screen-wish").classList.remove("hidden");
+        }
+
+        // --- Fireworks Canvas ---
+        const canvas = document.getElementById("fireworks");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function launchBurst() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.65);
+            const colors = ["#f9d423", "#ff4e50", "#00f2fe", "#4facfe", "#ff9a9e", "#ffffff"];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 42; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5.2 + 1.5;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color,
+                    size: Math.random() * 3.5 + 1.2
+                });
+            }
+        }
+
+        function animateFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.045;
+                p.alpha -= 0.014;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animateFireworks);
+        }
+        setInterval(launchBurst, 2200);
+        animateFireworks();
+    </script>
+</body>
+</html>
